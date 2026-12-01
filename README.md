@@ -1,6 +1,7 @@
 # 🛡️ Auto Insurance Fraud Detection — End-to-End MLOps Pipeline
 
 <p align="center">
+  <img src="https://github.com/dislam7991/fraud-detection-auto/actions/workflows/tests.yml/badge.svg" alt="tests" />
   <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" />
   <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white" />
   <img src="https://img.shields.io/badge/MLflow-0194E2?style=for-the-badge&logo=mlflow&logoColor=white" />
@@ -51,7 +52,7 @@ flowchart LR
 
 ## ✨ Features
 
-- **Automated ETL** — reads the raw CSV and converts it to Parquet. The transform stage has rules for text columns, missing values, and a `Y`/`N` target. The current data file is already numeric and complete, so these rules do not change it.
+- **Automated ETL** — reads the raw CSV and converts it to Parquet. The transform stage has rules for text columns, missing values, and a `Y`/`N` target. The current data file is already numeric and complete, so these rules do not change it. A unit test confirms this.
 - **Stratified Train / Val / Test Splits** — reproducible splits of 700 / 100 / 200 rows (70 / 10 / 20 %) with configurable `random_state` and sizes in `params.yaml`
 - **Sklearn Pipeline with ColumnTransformer** — `StandardScaler` for numeric columns and `OneHotEncoder` (unknown-safe) for text columns, inside a single serialisable `Pipeline` object. All 33 columns in the current data file are numeric, so the encoder has no columns to encode.
 - **Class-Imbalance Handling** — `LogisticRegression` trained with `class_weight="balanced"`, because 24.7 % of the claims (247 of 1,000) are fraud
@@ -62,6 +63,7 @@ flowchart LR
 - **FastAPI Prediction Service** — `/predict` (POST), `/health` (GET), and `/` (GET) endpoints; model loaded once at startup from a configurable `MODEL_PATH` env variable
 - **Docker Containerization** — single-stage `Dockerfile` using `python:3.11-slim`; a separate `requirements-serving.txt` keeps training dependencies out of the image
 - **Request Validation** — a Pydantic model checks that each `/predict` request has a `features` object. The pipeline does not validate the data schema yet.
+- **Unit Tests and CI** — 23 pytest tests cover the transform rules, the split, the threshold selection, and the API. A GitHub Actions workflow runs the tests and the full pipeline on each push.
 - **Config-Driven** — all paths, split ratios, and the target column name live in `params.yaml`. The model hyperparameters are set in `autoinsurance/pipeline/train.py`.
 
 ---
@@ -117,10 +119,13 @@ fraud-detection-auto/
 │   ├── confusion_matrix.png    # Confusion matrix plot
 │   └── evidently_data_report.html  # Data drift HTML report
 ├── Dockerfile                  # Serving image (slim)
+├── tests/                      # pytest unit tests
+├── .github/workflows/tests.yml # CI: unit tests and a full pipeline run
 ├── scripts/
 │   └── loadtest.py             # Load test for the /predict endpoint
 ├── requirements.txt            # Training dependencies
 ├── requirements-serving.txt    # Serving-only dependencies
+├── requirements-dev.txt        # Test dependencies
 ├── params.yaml                 # Pipeline configuration
 ├── dvc.yaml                    # DVC stage definitions
 └── dvc.lock                    # Reproducibility lockfile
@@ -176,6 +181,18 @@ python -m cli.train      --params params.yaml   # Train model & log to MLflow
 python -m cli.evaluate   --params params.yaml   # Evaluate on test set
 python -m cli.drift_report --params params.yaml # Generate Evidently drift report
 ```
+### Run the Tests
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+```
+
+```bash
+pytest
+```
+
+The tests do not need the pipeline outputs. The API tests train a small model in a temporary folder.
+
 ### Run the Prediction API
 
 Run the pipeline first. The API and the Docker build need the file `models/model.pkl`, which the train stage creates.

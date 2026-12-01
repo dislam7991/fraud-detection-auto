@@ -16,9 +16,9 @@ class Claim(BaseModel):
 def _load_model():
     """Load model once on startup and store in app.state."""
     model_path = os.getenv("MODEL_PATH", "models/model.pkl")
+    app.state.model_path = model_path
     try:
         app.state.model = joblib.load(model_path)
-        app.state.model_path = model_path
     except Exception as e:
         # Defer raising until first request so app can still start for /health
         app.state.model = None
