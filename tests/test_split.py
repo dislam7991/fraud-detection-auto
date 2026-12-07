@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from autoinsurance.pipeline.train import make_splits
+from tests.helpers import validation_rules
 
 N_ROWS = 1000
 FRAUD_RATE = 0.25
@@ -30,6 +31,14 @@ def params(tmp_path, monkeypatch):
         },
         "target": "fraud_reported",
         "split": {"test_size": 0.2, "val_size": 0.125, "random_state": 42},
+        "validation": validation_rules(
+            tmp_path,
+            {
+                "claim_id": {"type": "number"},
+                "vehicle_claim": {"type": "number"},
+                "fraud_reported": {"type": "binary"},
+            },
+        ),
     }
 
 

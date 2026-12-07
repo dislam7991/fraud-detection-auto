@@ -62,9 +62,10 @@ flowchart LR
 - **DVC Pipeline Orchestration** — every stage declared in `dvc.yaml` with explicit dependencies and outputs; `dvc repro` runs only what changed
 - **FastAPI Prediction Service** — `/predict` (POST), `/health` (GET), and `/` (GET) endpoints; model loaded once at startup from a configurable `MODEL_PATH` env variable
 - **Docker Containerization** — single-stage `Dockerfile` using `python:3.11-slim`; a separate `requirements-serving.txt` keeps training dependencies out of the image
-- **Request Validation** — a Pydantic model checks that each `/predict` request has a `features` object. The pipeline does not validate the data schema yet.
-- **Unit Tests and CI** — 23 pytest tests cover the transform rules, the split, the threshold selection, and the API. A GitHub Actions workflow runs the tests and the full pipeline on each push.
-- **Config-Driven** — all paths, split ratios, and the target column name live in `params.yaml`. The model hyperparameters are set in `autoinsurance/pipeline/train.py`.
+- **Data Validation That Stops the Pipeline** — the extract, transform, and split stages check the schema, the row count, the missing-value rate, and the fraud rate. A failed check stops the stage before the stage writes its output file. The limits are in `params.yaml`, and the expected columns are in `schema.yaml`.
+- **Request Validation** — a Pydantic model checks that each `/predict` request has a `features` object. The API does not check the feature names or types.
+- **Unit Tests and CI** — 50 pytest tests cover the transform rules, the split, the threshold selection, the validation checks, and the API. A GitHub Actions workflow runs the tests and the full pipeline on each push.
+- **Config-Driven** — all paths, split ratios, validation limits, and the target column name live in `params.yaml`. The model hyperparameters are set in `autoinsurance/pipeline/train.py`.
 
 ---
 
@@ -97,6 +98,7 @@ fraud-detection-auto/
 │   ├── pipeline/
 │   │   ├── train.py            # Train / val / test split, model training, MLflow logging
 │   │   └── evaluate.py         # Test-set evaluation, confusion matrix, drift report
+│   ├── validation.py           # Data checks that stop the pipeline
 │   └── serving/
 │       └── app.py              # FastAPI REST service (/predict, /health)
 ├── cli/                        # DVC-invoked entry points
@@ -126,7 +128,8 @@ fraud-detection-auto/
 ├── requirements.txt            # Training dependencies
 ├── requirements-serving.txt    # Serving-only dependencies
 ├── requirements-dev.txt        # Test dependencies
-├── params.yaml                 # Pipeline configuration
+├── params.yaml                 # Pipeline configuration and validation limits
+├── schema.yaml                 # Expected columns, types, and value ranges
 ├── dvc.yaml                    # DVC stage definitions
 └── dvc.lock                    # Reproducibility lockfile
 ```
@@ -277,6 +280,39 @@ Invoke-RestMethod -Uri http://localhost:8000/predict -Method Post -ContentType "
 
 ---
 
+## ✅ Data Validation
+
+Three stages check their data before they write an output file. If a check fails, the stage prints each failed check, writes no file, and exits with code 1. DVC and the CI workflow stop on that exit code, so a later stage cannot use bad data.
+
+| Check | Extract | Transform | Split |
+|---|---|---|---|
+| **Schema** | The column names match `schema.yaml`. | The column names, types, and value ranges match `schema.yaml`. | Each split matches `schema.yaml`. |
+| **Row count** | The file has at least 800 rows. | The output has the same row count as the input. | The three splits together have the same row count as the input, and no split is empty. |
+| **Missing-value rate** | No column has more than 5 % missing values. | No column has a missing value. | No column has a missing value. |
+| **Fraud rate** | The rate is between 15 % and 35 %. | The rate is between 15 % and 35 %. | The rate of each split is within 2 percentage points of the rate of the full table. |
+
+The reason for each limit:
+
+- **Schema.** A column that is not in `schema.yaml` would become a model feature without a review. A missing column would change the model input. Both cases stop the pipeline.
+- **Row count.** The data file has 1,000 rows. Fewer than 800 rows means that the file is truncated or is the wrong file. The transform stage only cleans values, so it must not add or remove rows.
+- **Missing-value rate.** The transform stage fills gaps with the median or the most frequent value. That is acceptable for a small number of gaps. If more than 5 % of a column is missing, the fill values would dominate the column, so a person must examine the source.
+- **Fraud rate.** The data file has a fraud rate of 24.7 %. A rate outside 15 % to 35 % means that the file is different or that the target encoding is wrong.
+
+The limits are in the `validation` section of `params.yaml`. The checks are in `autoinsurance/validation.py`.
+
+This is the output when the limits are changed to a minimum of 5,000 rows and a maximum fraud rate of 20 %:
+
+```text
+$ python -m cli.extract --params params.yaml
+ERROR: Validation failed in stage 'extract'. The stage did not write its output.
+  - [row count] the table has 1000 rows, and the minimum is 5000
+  - [fraud rate] the fraud rate is 24.7%, and the permitted range is 15.0% to 20.0%
+$ echo $?
+1
+```
+
+---
+
 ## 📊 Model Performance
 
 > Metrics are computed on the held-out **test set** (200 claims, 49 of them fraud) using the threshold selected on the validation set (100 claims, 25 of them fraud). These numbers come from a full pipeline run on 2026-11-23 with `random_state: 42`.
@@ -308,8 +344,8 @@ At the 0.75 threshold, the model flags 35 of the 200 test claims. 24 of the 35 f
 | **Data Drift Monitoring** | Evidently AI `DataDriftPreset` report comparing train vs. test distributions (a baseline) |
 | **Model Serving** | FastAPI REST API with a health check and a Pydantic request model. The API loads the model at startup and tries again on the first request if the load failed. |
 | **Containerization** | Docker image from `python:3.11-slim` with serving-only deps for a minimal footprint |
-| **Config Management** | Single `params.yaml` controls all paths, split ratios, and target column name |
-| **Schema Validation** | Not implemented yet. The API checks only that a request has a `features` object. |
+| **Config Management** | Single `params.yaml` controls all paths, split ratios, validation limits, and target column name |
+| **Data Validation** | `autoinsurance/validation.py` checks the schema, row count, missing-value rate, and fraud rate in the extract, transform, and split stages. A failed check gives exit code 1, and DVC and CI stop. The API checks only that a request has a `features` object. |
 
 ---
 

@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from autoinsurance.etl.transform import _basic_clean, run_transform
+from tests.helpers import REPO_ROOT, validation_rules
 
 
 def test_text_columns_become_lower_case_with_underscores():
@@ -37,6 +38,9 @@ def _params(tmp_path):
             "processed": str(tmp_path / "processed.parquet"),
         },
         "target": "fraud_reported",
+        "validation": validation_rules(
+            tmp_path, {"vehicle_claim": {"type": "number"}, "fraud_reported": {"type": "binary"}}
+        ),
     }
 
 
@@ -69,6 +73,7 @@ def test_transform_keeps_the_prepared_data_file_unchanged(tmp_path, monkeypatch)
     raw = pd.read_csv("data/raw/insurance_claimsV4.csv")
     monkeypatch.chdir(tmp_path)
     p = _params(tmp_path)
+    p["validation"]["schema"] = str(REPO_ROOT / "schema.yaml")  # the schema of the real data file
     raw.to_parquet(p["paths"]["interim"], index=False)
 
     run_transform(p)

@@ -5,20 +5,28 @@ stages:
     deps:
     - path: autoinsurance/etl/extract.py
       hash: md5
-      md5: 89b43d63f4c579a596a0dac1afd00c3c
-      size: 246
+      md5: 6db4c5181fb5003ab31473657eb3a9cb
+      size: 399
+    - path: autoinsurance/validation.py
+      hash: md5
+      md5: 16c9a27d42f0a94c6a87471461e1d19d
+      size: 7271
     - path: cli/extract.py
       hash: md5
-      md5: 96a616ab391147433eef44c9d94ce742
-      size: 264
+      md5: c85f76bb455721d0c53b96f648117ae1
+      size: 139
     - path: data/raw/insurance_claimsV4.csv
       hash: md5
-      md5: 4a7b9639c899a4e42c6d70da44b54ff4
-      size: 73659
+      md5: ec4814851be2955b96c5ce258d140b34
+      size: 72658
     - path: params.yaml
       hash: md5
-      md5: 4ce355fbe948c985f48faa84b144d2e7
-      size: 335
+      md5: 2bf983ad9ca9614b56d69338ff168254
+      size: 1049
+    - path: schema.yaml
+      hash: md5
+      md5: da47158ffcdba8812ce6208ee4f60e71
+      size: 1884
     outs:
     - path: data/interim/insurance_interim.parquet
       hash: md5
@@ -29,20 +37,28 @@ stages:
     deps:
     - path: autoinsurance/etl/transform.py
       hash: md5
-      md5: 4a74e77df6a5015813292abb21d29ef1
-      size: 859
+      md5: 64b0dfc2bd2b9420c7e11f5f8d93379f
+      size: 1916
+    - path: autoinsurance/validation.py
+      hash: md5
+      md5: 16c9a27d42f0a94c6a87471461e1d19d
+      size: 7271
     - path: cli/transform.py
       hash: md5
-      md5: 9b444912753cefbe4cf227b4e6afd5d9
-      size: 268
+      md5: 23707641e5d2c3856bba5c2eef354069
+      size: 145
     - path: data/interim/insurance_interim.parquet
       hash: md5
       md5: 2b980494c6fdef2d6b0c3e62680a571e
       size: 32609
     - path: params.yaml
       hash: md5
-      md5: 4ce355fbe948c985f48faa84b144d2e7
-      size: 335
+      md5: 2bf983ad9ca9614b56d69338ff168254
+      size: 1049
+    - path: schema.yaml
+      hash: md5
+      md5: da47158ffcdba8812ce6208ee4f60e71
+      size: 1884
     outs:
     - path: data/processed/dataset.parquet
       hash: md5
@@ -51,18 +67,30 @@ stages:
   split:
     cmd: python -m cli.split --params params.yaml
     deps:
+    - path: autoinsurance/pipeline/train.py
+      hash: md5
+      md5: 4734ae297a896c5e598d6eac42527153
+      size: 6198
+    - path: autoinsurance/validation.py
+      hash: md5
+      md5: 16c9a27d42f0a94c6a87471461e1d19d
+      size: 7271
     - path: cli/split.py
       hash: md5
-      md5: 53eeeedf53a2bc94ac48faf159698af2
-      size: 265
+      md5: c098a63822bfe92b65ba0b37da679505
+      size: 142
     - path: data/processed/dataset.parquet
       hash: md5
       md5: 2b980494c6fdef2d6b0c3e62680a571e
       size: 32609
     - path: params.yaml
       hash: md5
-      md5: 4ce355fbe948c985f48faa84b144d2e7
-      size: 335
+      md5: 2bf983ad9ca9614b56d69338ff168254
+      size: 1049
+    - path: schema.yaml
+      hash: md5
+      md5: da47158ffcdba8812ce6208ee4f60e71
+      size: 1884
     outs:
     - path: data/splits/test.parquet
       hash: md5
@@ -77,64 +105,64 @@ stages:
     deps:
     - path: autoinsurance/pipeline/train.py
       hash: md5
-      md5: 07ae2182709f2019ab09527bc70ed4f3
-      size: 5466
+      md5: 4734ae297a896c5e598d6eac42527153
+      size: 6198
     - path: cli/train.py
       hash: md5
-      md5: afd137099ce46b30727910a1a1050c34
-      size: 263
+      md5: cec61dd3e2c74feddbe04d79d6935327
+      size: 146
     - path: data/splits/train.parquet
       hash: md5
       md5: 4dd15c7e708bc5eb64ff9b6c5ff328b6
       size: 30283
     - path: params.yaml
       hash: md5
-      md5: 4ce355fbe948c985f48faa84b144d2e7
-      size: 335
+      md5: 2bf983ad9ca9614b56d69338ff168254
+      size: 1049
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: 9ae41d9f3d1fcefa2816f334368d1335
+      md5: 910957194c6020c388ae1298bfc48a24
       size: 6293
   evaluate:
     cmd: python -m cli.evaluate --params params.yaml
     deps:
     - path: autoinsurance/pipeline/evaluate.py
       hash: md5
-      md5: cabe5abb5b4fae69be45e3b53d088f7c
-      size: 3022
+      md5: 0edb2836bcb14c760152e486ccb3ed5f
+      size: 2938
     - path: cli/evaluate.py
       hash: md5
-      md5: 9ee2998a489cb2459d4fa0f879a79dcd
-      size: 284
+      md5: 378f78aa5ca9c0746e424cda1151ac60
+      size: 161
     - path: data/splits/test.parquet
       hash: md5
       md5: 64742dd3c056258bdfbc18deb04425fb
       size: 25821
     - path: models/model.pkl
       hash: md5
-      md5: 9ae41d9f3d1fcefa2816f334368d1335
+      md5: 910957194c6020c388ae1298bfc48a24
       size: 6293
     - path: params.yaml
       hash: md5
-      md5: 4ce355fbe948c985f48faa84b144d2e7
-      size: 335
+      md5: 2bf983ad9ca9614b56d69338ff168254
+      size: 1049
     outs:
     - path: reports/confusion_matrix.png
       hash: md5
-      md5: c4836c8673c3800543f310bdcc88f3e8
-      size: 17783
+      md5: efcd0e6d44eae73a589d074ad5883522
+      size: 52796
     - path: reports/metrics.json
       hash: md5
-      md5: 60a88793a7b01824af5d8da11eda75f8
-      size: 203
+      md5: 9f2b35d6bfa2f348969c7bccae8b6891
+      size: 196
   drift_report:
     cmd: python -m cli.drift_report --params params.yaml
     deps:
     - path: cli/drift_report.py
       hash: md5
-      md5: 06e69dd1ca69996e2e472a30121195a6
-      size: 264
+      md5: aeda9175085b2e9d8e98f6800aad37fb
+      size: 147
     - path: data/splits/test.parquet
       hash: md5
       md5: 64742dd3c056258bdfbc18deb04425fb
@@ -145,10 +173,10 @@ stages:
       size: 30283
     - path: params.yaml
       hash: md5
-      md5: 4ce355fbe948c985f48faa84b144d2e7
-      size: 335
+      md5: 2bf983ad9ca9614b56d69338ff168254
+      size: 1049
     outs:
     - path: reports/evidently_data_report.html
       hash: md5
-      md5: 06080fc3721d155deea9ed4e596662c4
-      size: 4325854
+      md5: 6899bb3e675933f47fec8cad9770d259
+      size: 4324994

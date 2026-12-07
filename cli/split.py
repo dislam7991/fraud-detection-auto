@@ -1,9 +1,5 @@
-import argparse, yaml
 from autoinsurance.pipeline.train import make_splits
-
+from cli._common import run_stage
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--params", required=True)
-    p = yaml.safe_load(open(ap.parse_args().params))
-    make_splits(p)
-
+    run_stage(make_splits)

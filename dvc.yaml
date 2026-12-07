@@ -4,6 +4,8 @@ stages:
     deps:
     - cli/extract.py
     - autoinsurance/etl/extract.py
+    - autoinsurance/validation.py
+    - schema.yaml
     - params.yaml
     - data/raw/insurance_claimsV4.csv
     outs:
@@ -13,6 +15,8 @@ stages:
     deps:
     - cli/transform.py
     - autoinsurance/etl/transform.py
+    - autoinsurance/validation.py
+    - schema.yaml
     - params.yaml
     - data/interim/insurance_interim.parquet
     outs:
@@ -21,6 +25,9 @@ stages:
     cmd: python -m cli.split --params params.yaml
     deps:
     - cli/split.py
+    - autoinsurance/pipeline/train.py
+    - autoinsurance/validation.py
+    - schema.yaml
     - params.yaml
     - data/processed/dataset.parquet
     outs:

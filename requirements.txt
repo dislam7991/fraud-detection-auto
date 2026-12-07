@@ -5,6 +5,5 @@ dvc[ssh]
 fastapi
 uvicorn[standard]
 evidently
-pandera
 pyyaml
 dagshub
