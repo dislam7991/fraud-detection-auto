@@ -37,7 +37,7 @@ def select_threshold(y_true, proba, thresholds=THRESHOLDS):
         yhat = (np.asarray(proba) >= t).astype(int)
         f1 = float(f1_score(y_true, yhat, average="binary", zero_division=0))
         f1_by_threshold[float(t)] = f1
-        if f1 > best_f1:
+        if f1 > best_f1 or (f1 == best_f1 and float(t) < best_thr):
             best_f1, best_thr = f1, float(t)
     return best_thr, best_f1, f1_by_threshold
 
