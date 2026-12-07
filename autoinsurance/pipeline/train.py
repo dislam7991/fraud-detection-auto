@@ -21,6 +21,27 @@ if uri:
 mlflow.set_experiment(os.getenv("MLFLOW_EXPERIMENT_NAME", "auto-insurance"))
 
 
+# Decision thresholds that the sweep tests: 0.05, 0.10, ..., 0.95.
+THRESHOLDS = np.linspace(0.05, 0.95, 19)
+
+
+def select_threshold(y_true, proba, thresholds=THRESHOLDS):
+    """Return the threshold with the best F1-score, that F1-score, and the F1-score of each threshold.
+
+    A claim counts as fraud when its probability is greater than or equal to the threshold.
+    If two thresholds have the same F1-score, the lower threshold wins.
+    """
+    best_thr, best_f1 = 0.5, -1.0
+    f1_by_threshold = {}
+    for t in thresholds:
+        yhat = (np.asarray(proba) >= t).astype(int)
+        f1 = float(f1_score(y_true, yhat, average="binary", zero_division=0))
+        f1_by_threshold[float(t)] = f1
+        if f1 > best_f1 or (f1 == best_f1 and float(t) < best_thr):
+            best_f1, best_thr = f1, float(t)
+    return best_thr, best_f1, f1_by_threshold
+
+
 def _read_any(path: str) -> pd.DataFrame:
     p = Path(path)
     if p.suffix.lower() == ".csv":
@@ -94,7 +115,7 @@ def train_and_log(p):
         mlflow.log_param("n_num_features", len(num))
         mlflow.log_param("n_cat_features", len(cat))
         mlflow.log_param("class_weight", "balanced")
-        mlflow.log_param("max_iter", 2000)
+        mlflow.log_param("max_iter", 3000)
 
         mlflow.log_metric("train_accuracy", accuracy_score(y_tr, yhat_tr))
         mlflow.log_metric("train_precision", precision_score(y_tr, yhat_tr, zero_division=0))
@@ -103,20 +124,15 @@ def train_and_log(p):
         mlflow.log_metric("train_roc_auc",   roc_auc_score(y_tr, p_tr))
 
         # threshold sweep on VAL to maximize F1
-        thresholds = np.linspace(0.05, 0.95, 19)
         if hasattr(clf, "predict_proba"):
             p_va = clf.predict_proba(X_va)[:, 1]
         else:
             from scipy.special import expit
             p_va = expit(clf.decision_function(X_va))
 
-        best_thr, best_f1 = 0.5, -1.0
-        for t in thresholds:
-            yhat = (p_va >= t).astype(int)
-            f1 = f1_score(y_va, yhat, average="binary")
+        best_thr, best_f1, f1_by_threshold = select_threshold(y_va, p_va)
+        for t, f1 in f1_by_threshold.items():
             mlflow.log_metric(f"val_f1_at_{t:.2f}", f1)
-            if f1 > best_f1:
-                best_f1, best_thr = f1, float(t)
 
         mlflow.log_metric("val_f1_best", best_f1)
         mlflow.log_param("decision_threshold", best_thr)
