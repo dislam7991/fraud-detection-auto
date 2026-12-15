@@ -33,7 +33,7 @@ flowchart LR
     D --> E[Processed Parquet]
     E --> F[Split\ncli/split.py\ntrain / val / test]
     F --> G[Train\ncli/train.py\nLogisticRegression\nthreshold sweep]
-    G --> H[model.pkl\n+ threshold.json]
+    G --> H[model.pkl\nmodel + threshold]
     H --> I[Evaluate\ncli/evaluate.py\nmetrics • confusion matrix]
     I --> J[reports/\nmetrics.json\nconfusion_matrix.png]
     F --> K[Drift Report\ncli/drift_report.py\nEvidently AI]
@@ -56,14 +56,14 @@ flowchart LR
 - **Stratified Train / Val / Test Splits** — reproducible splits of 700 / 100 / 200 rows (70 / 10 / 20 %) with configurable `random_state` and sizes in `params.yaml`
 - **Sklearn Pipeline with ColumnTransformer** — `StandardScaler` for numeric columns and `OneHotEncoder` (unknown-safe) for text columns, inside a single serialisable `Pipeline` object. All 33 columns in the current data file are numeric, so the encoder has no columns to encode.
 - **Class-Imbalance Handling** — `LogisticRegression` trained with `class_weight="balanced"`, because 24.7 % of the claims (247 of 1,000) are fraud
-- **Threshold Optimisation** — sweeps 19 decision thresholds (0.05 → 0.95) on the validation set and selects the threshold that maximises F1-score; persisted to `models/threshold.json`
+- **Threshold Optimisation** — sweeps 19 decision thresholds (0.05 → 0.95) on the validation set and selects the threshold that maximises F1-score; saved with the model in `models/model.pkl`, so evaluation and the API use the same threshold
 - **MLflow Experiment Tracking** — logs parameters, per-threshold metrics, ROC-AUC, and the full model artefact (with input signature and example). Runs go to the local `mlruns/` folder by default. Set the `MLFLOW_TRACKING_URI` environment variable to send runs to a remote server such as DagsHub.
 - **Data Drift Monitoring** — generates an Evidently AI HTML report that compares the training and test distributions. Both sets come from one random split, so the report is a baseline. The same stage can compare training data with new production data.
 - **DVC Pipeline Orchestration** — every stage declared in `dvc.yaml` with explicit dependencies and outputs; `dvc repro` runs only what changed
 - **FastAPI Prediction Service** — `/predict` (POST), `/health` (GET), and `/` (GET) endpoints; model loaded once at startup from a configurable `MODEL_PATH` env variable
 - **Docker Containerization** — single-stage `Dockerfile` using `python:3.11-slim`; a separate `requirements-serving.txt` keeps training dependencies out of the image
 - **Request Validation** — a Pydantic model checks that each `/predict` request has a `features` object. The pipeline does not validate the data schema yet.
-- **Unit Tests and CI** — 23 pytest tests cover the transform rules, the split, the threshold selection, and the API. A GitHub Actions workflow runs the tests and the full pipeline on each push.
+- **Unit Tests and CI** — 27 pytest tests cover the transform rules, the split, the threshold selection, and the API. A GitHub Actions workflow runs the tests and the full pipeline on each push.
 - **Config-Driven** — all paths, split ratios, and the target column name live in `params.yaml`. The model hyperparameters are set in `autoinsurance/pipeline/train.py`.
 
 ---
@@ -97,6 +97,7 @@ fraud-detection-auto/
 │   ├── pipeline/
 │   │   ├── train.py            # Train / val / test split, model training, MLflow logging
 │   │   └── evaluate.py         # Test-set evaluation, confusion matrix, drift report
+│   ├── model_bundle.py         # Saves and loads the model with its threshold
 │   └── serving/
 │       └── app.py              # FastAPI REST service (/predict, /health)
 ├── cli/                        # DVC-invoked entry points
@@ -112,8 +113,7 @@ fraud-detection-auto/
 │   ├── processed/              # Post-transform Parquet
 │   └── splits/                 # train / val / test Parquet files
 ├── models/
-│   ├── model.pkl               # Serialised sklearn Pipeline (created by the train stage)
-│   └── threshold.json          # Decision threshold selected on the validation set
+│   └── model.pkl               # sklearn Pipeline and its decision threshold (created by the train stage)
 ├── reports/
 │   ├── metrics.json            # Test-set evaluation metrics
 │   ├── confusion_matrix.png    # Confusion matrix plot
@@ -271,7 +271,8 @@ Invoke-RestMethod -Uri http://localhost:8000/predict -Method Post -ContentType "
 ```json
 {
   "prediction": 0,
-  "proba": 0.0650509449573563
+  "proba": 0.0650509449573563,
+  "threshold": 0.75
 }
 ```
 
@@ -304,7 +305,7 @@ At the 0.75 threshold, the model flags 35 of the 200 test claims. 24 of the 35 f
 | **Model Logging** | MLflow logs the model with an input signature and an input example. The project does not use the MLflow Model Registry. |
 | **Pipeline Versioning** | DVC stages in `dvc.yaml` with `dvc.lock` for full reproducibility |
 | **Data Versioning** | The raw CSV is in Git. `dvc.lock` records a hash for each stage output. |
-| **Threshold Optimisation** | Validation-set sweep across 19 thresholds; best persisted to `models/threshold.json` |
+| **Threshold Optimisation** | Validation-set sweep across 19 thresholds; best saved with the model in `models/model.pkl` |
 | **Data Drift Monitoring** | Evidently AI `DataDriftPreset` report comparing train vs. test distributions (a baseline) |
 | **Model Serving** | FastAPI REST API with a health check and a Pydantic request model. The API loads the model at startup and tries again on the first request if the load failed. |
 | **Containerization** | Docker image from `python:3.11-slim` with serving-only deps for a minimal footprint |

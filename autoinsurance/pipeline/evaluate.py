@@ -1,6 +1,5 @@
 from pathlib import Path
 import json
-import joblib
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -10,6 +9,8 @@ from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_sc
 # Evidently 0.7+ API
 from evidently import Report
 from evidently.presets import DataDriftPreset
+
+from autoinsurance.model_bundle import load_bundle
 
 import os
 uri = os.getenv("MLFLOW_TRACKING_URI")
@@ -25,21 +26,9 @@ def evaluate_and_report(p):
     tgt = p["target"]
     y = test[tgt]; X = test.drop(columns=[tgt])
 
-    model = joblib.load("models/model.pkl")
-    thr = 0.5
-    try:
-        with open("models/threshold.json") as f:
-            thr = float(json.load(f)["threshold"])
-    except Exception:
-        pass  # fallback to 0.5 if not found
-
-    # probabilities for metrics
-    if hasattr(model, "predict_proba"):
-        p_test = model.predict_proba(X)[:, 1]
-    else:
-        from scipy.special import expit
-        p_test = expit(model.decision_function(X))
-    yhat = (p_test >= thr).astype(int)
+    bundle = load_bundle("models/model.pkl")
+    thr = bundle.threshold
+    p_test, yhat = bundle.predict(X)
 
     acc = float(accuracy_score(y, yhat))
     pre = float(precision_score(y, yhat, zero_division=0))

@@ -29,8 +29,8 @@ stages:
     deps:
     - path: autoinsurance/etl/transform.py
       hash: md5
-      md5: 4a74e77df6a5015813292abb21d29ef1
-      size: 859
+      md5: 97c4db6a72bcebfa20dc841e794a64d5
+      size: 1782
     - path: cli/transform.py
       hash: md5
       md5: 9b444912753cefbe4cf227b4e6afd5d9
@@ -75,10 +75,14 @@ stages:
   train:
     cmd: python -m cli.train --params params.yaml
     deps:
+    - path: autoinsurance/model_bundle.py
+      hash: md5
+      md5: bab2929fae6be960cc836386bd8eacd0
+      size: 1368
     - path: autoinsurance/pipeline/train.py
       hash: md5
-      md5: 07ae2182709f2019ab09527bc70ed4f3
-      size: 5466
+      md5: fa90f3a261dd022adadf0319ff31c45d
+      size: 6082
     - path: cli/train.py
       hash: md5
       md5: afd137099ce46b30727910a1a1050c34
@@ -94,15 +98,19 @@ stages:
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: 9ae41d9f3d1fcefa2816f334368d1335
-      size: 6293
+      md5: 4bc6330abe581cfb4e7587a4e43e29e3
+      size: 6315
   evaluate:
     cmd: python -m cli.evaluate --params params.yaml
     deps:
+    - path: autoinsurance/model_bundle.py
+      hash: md5
+      md5: bab2929fae6be960cc836386bd8eacd0
+      size: 1368
     - path: autoinsurance/pipeline/evaluate.py
       hash: md5
-      md5: cabe5abb5b4fae69be45e3b53d088f7c
-      size: 3022
+      md5: e37831b127b9a821e0ce529d2cf7b206
+      size: 2665
     - path: cli/evaluate.py
       hash: md5
       md5: 9ee2998a489cb2459d4fa0f879a79dcd
@@ -113,8 +121,8 @@ stages:
       size: 25821
     - path: models/model.pkl
       hash: md5
-      md5: 9ae41d9f3d1fcefa2816f334368d1335
-      size: 6293
+      md5: 4bc6330abe581cfb4e7587a4e43e29e3
+      size: 6315
     - path: params.yaml
       hash: md5
       md5: 4ce355fbe948c985f48faa84b144d2e7
@@ -150,5 +158,5 @@ stages:
     outs:
     - path: reports/evidently_data_report.html
       hash: md5
-      md5: 06080fc3721d155deea9ed4e596662c4
+      md5: 5dd1ac9b865fc3441d4e76b90bc943a9
       size: 4325854
