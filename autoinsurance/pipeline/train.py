@@ -14,6 +14,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
 
+from autoinsurance.validation import validate_splits
+
 import os
 uri = os.getenv("MLFLOW_TRACKING_URI")
 if uri:
@@ -67,10 +69,16 @@ def make_splits(p):
         X_temp, y_temp, test_size=val_frac_over_temp, random_state=p["split"]["random_state"], stratify=y_temp
     )
 
-    Path("data/splits").mkdir(parents=True, exist_ok=True)
-    pd.concat([X_train, y_train], axis=1).to_parquet(p["paths"]["train"], index=False)
-    pd.concat([X_val,   y_val],   axis=1).to_parquet(p["paths"]["val"],   index=False)
-    pd.concat([X_test,  y_test],  axis=1).to_parquet(p["paths"]["test"],  index=False)
+    splits = {
+        "train": pd.concat([X_train, y_train], axis=1),
+        "val": pd.concat([X_val, y_val], axis=1),
+        "test": pd.concat([X_test, y_test], axis=1),
+    }
+    validate_splits(splits, p, df)  # raises ValidationError before the stage writes its output
+
+    for name, part in splits.items():
+        Path(p["paths"][name]).parent.mkdir(parents=True, exist_ok=True)
+        part.to_parquet(p["paths"][name], index=False)
 
 def train_and_log(p):
     # point MLflow to local file

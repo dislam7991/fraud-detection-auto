@@ -2,6 +2,8 @@ from pathlib import Path
 import pandas as pd
 from pandas.api.types import is_bool_dtype, is_numeric_dtype
 
+from autoinsurance.validation import validate_processed
+
 TARGET_MAP = {"Y": 1, "N": 0}
 
 
@@ -39,11 +41,13 @@ def _encode_target(s: pd.Series) -> pd.Series:
 
 
 def run_transform(p):
-    Path(p["paths"]["processed"]).parent.mkdir(parents=True, exist_ok=True)
     df = pd.read_parquet(p["paths"]["interim"])
+    n_rows_in = len(df)
     tgt = p["target"]
     if tgt in df.columns:
         # encode the target first, so that the text cleaning does not change it
         df[tgt] = _encode_target(df[tgt])
     df = _basic_clean(df)
+    validate_processed(df, p, n_rows_in)  # raises ValidationError before the stage writes its output
+    Path(p["paths"]["processed"]).parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(p["paths"]["processed"], index=False)
