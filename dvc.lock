@@ -69,8 +69,8 @@ stages:
     deps:
     - path: autoinsurance/pipeline/train.py
       hash: md5
-      md5: 4734ae297a896c5e598d6eac42527153
-      size: 6198
+      md5: efce68ff33c65a3074cc4e7365400aa1
+      size: 6113
     - path: autoinsurance/validation.py
       hash: md5
       md5: 16c9a27d42f0a94c6a87471461e1d19d
@@ -103,10 +103,14 @@ stages:
   train:
     cmd: python -m cli.train --params params.yaml
     deps:
+    - path: autoinsurance/model_bundle.py
+      hash: md5
+      md5: bc94192c26e3c0ab202d39af595199ce
+      size: 1332
     - path: autoinsurance/pipeline/train.py
       hash: md5
-      md5: 4734ae297a896c5e598d6eac42527153
-      size: 6198
+      md5: efce68ff33c65a3074cc4e7365400aa1
+      size: 6113
     - path: cli/train.py
       hash: md5
       md5: cec61dd3e2c74feddbe04d79d6935327
@@ -122,15 +126,19 @@ stages:
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: 910957194c6020c388ae1298bfc48a24
-      size: 6293
+      md5: 0a40beb146b2637eaeae64fd56987625
+      size: 6315
   evaluate:
     cmd: python -m cli.evaluate --params params.yaml
     deps:
+    - path: autoinsurance/model_bundle.py
+      hash: md5
+      md5: bc94192c26e3c0ab202d39af595199ce
+      size: 1332
     - path: autoinsurance/pipeline/evaluate.py
       hash: md5
-      md5: 0edb2836bcb14c760152e486ccb3ed5f
-      size: 2938
+      md5: db9d486d73c4eaa95cb8528db6b687c3
+      size: 2592
     - path: cli/evaluate.py
       hash: md5
       md5: 378f78aa5ca9c0746e424cda1151ac60
@@ -141,8 +149,8 @@ stages:
       size: 25821
     - path: models/model.pkl
       hash: md5
-      md5: 910957194c6020c388ae1298bfc48a24
-      size: 6293
+      md5: 0a40beb146b2637eaeae64fd56987625
+      size: 6315
     - path: params.yaml
       hash: md5
       md5: 2bf983ad9ca9614b56d69338ff168254
@@ -150,8 +158,8 @@ stages:
     outs:
     - path: reports/confusion_matrix.png
       hash: md5
-      md5: efcd0e6d44eae73a589d074ad5883522
-      size: 52796
+      md5: 378baf3fbc518e880354b01b528d2cde
+      size: 19780
     - path: reports/metrics.json
       hash: md5
       md5: 9f2b35d6bfa2f348969c7bccae8b6891
@@ -178,5 +186,5 @@ stages:
     outs:
     - path: reports/evidently_data_report.html
       hash: md5
-      md5: 6899bb3e675933f47fec8cad9770d259
+      md5: 3ff79e44dc0be7e20a4d5a6e5566b656
       size: 4324994
