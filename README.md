@@ -62,16 +62,10 @@ flowchart LR
 - **DVC Pipeline Orchestration** — every stage declared in `dvc.yaml` with explicit dependencies and outputs; `dvc repro` runs only what changed
 - **FastAPI Prediction Service** — `/predict` (POST), `/health` (GET), and `/` (GET) endpoints; model loaded once at startup from a configurable `MODEL_PATH` env variable
 - **Docker Containerization** — single-stage `Dockerfile` using `python:3.11-slim`; a separate `requirements-serving.txt` keeps training dependencies out of the image
-<<<<<<< HEAD
-- **Request Validation** — a Pydantic model checks that each `/predict` request has a `features` object. The pipeline does not validate the data schema yet.
-- **Unit Tests and CI** — 27 pytest tests cover the transform rules, the split, the threshold selection, and the API. A GitHub Actions workflow runs the tests and the full pipeline on each push.
-- **Config-Driven** — all paths, split ratios, and the target column name live in `params.yaml`. The model hyperparameters are set in `autoinsurance/pipeline/train.py`.
-=======
 - **Data Validation That Stops the Pipeline** — the extract, transform, and split stages check the schema, the row count, the missing-value rate, and the fraud rate. A failed check stops the stage before the stage writes its output file. The limits are in `params.yaml`, and the expected columns are in `schema.yaml`.
 - **Request Validation** — a Pydantic model checks that each `/predict` request has a `features` object. The API does not check the feature names or types.
-- **Unit Tests and CI** — 50 pytest tests cover the transform rules, the split, the threshold selection, the validation checks, and the API. A GitHub Actions workflow runs the tests and the full pipeline on each push.
+- **Unit Tests and CI** — 54 pytest tests cover the transform rules, the split, the threshold selection, the validation checks, and the API. A GitHub Actions workflow runs the tests and the full pipeline on each push.
 - **Config-Driven** — all paths, split ratios, validation limits, and the target column name live in `params.yaml`. The model hyperparameters are set in `autoinsurance/pipeline/train.py`.
->>>>>>> origin/main
 
 ---
 
@@ -104,11 +98,8 @@ fraud-detection-auto/
 │   ├── pipeline/
 │   │   ├── train.py            # Train / val / test split, model training, MLflow logging
 │   │   └── evaluate.py         # Test-set evaluation, confusion matrix, drift report
-<<<<<<< HEAD
 │   ├── model_bundle.py         # Saves and loads the model with its threshold
-=======
 │   ├── validation.py           # Data checks that stop the pipeline
->>>>>>> origin/main
 │   └── serving/
 │       └── app.py              # FastAPI REST service (/predict, /health)
 ├── cli/                        # DVC-invoked entry points
