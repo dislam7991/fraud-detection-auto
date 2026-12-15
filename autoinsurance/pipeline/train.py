@@ -1,8 +1,6 @@
 from pathlib import Path
-import json
 import pandas as pd
 import numpy as np
-import joblib
 import mlflow
 import mlflow.sklearn
 from mlflow.models import infer_signature
@@ -13,6 +11,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
+
+from autoinsurance.model_bundle import save_bundle
 
 from autoinsurance.validation import validate_splits
 
@@ -150,8 +150,5 @@ def train_and_log(p):
         sig = infer_signature(X_tr.iloc[:5], clf.predict(X_tr.iloc[:5]))
         mlflow.sklearn.log_model(clf, "model", signature=sig, input_example=X_tr.iloc[:2].to_dict(orient="records")[0])
 
-        # persist artifacts for downstream
-        Path("models").mkdir(parents=True, exist_ok=True)
-        joblib.dump(clf, "models/model.pkl")
-        with open("models/threshold.json", "w") as f:
-            json.dump({"threshold": best_thr}, f)
+        # persist the model and its threshold as one file for evaluate and serving
+        save_bundle("models/model.pkl", clf, best_thr)

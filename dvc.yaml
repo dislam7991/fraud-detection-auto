@@ -38,6 +38,7 @@ stages:
     deps:
     - cli/train.py
     - autoinsurance/pipeline/train.py
+    - autoinsurance/model_bundle.py
     - params.yaml
     - data/splits/train.parquet
     outs:
@@ -47,6 +48,7 @@ stages:
     deps:
     - cli/evaluate.py
     - autoinsurance/pipeline/evaluate.py
+    - autoinsurance/model_bundle.py
     - params.yaml
     - models/model.pkl
     - data/splits/test.parquet
