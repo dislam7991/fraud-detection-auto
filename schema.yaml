@@ -1,0 +1,43 @@
+# Expected columns of the claims table.
+# The validation checks in autoinsurance/validation.py read this file.
+#
+# type: binary  -> a numeric column that contains only 0 and 1
+# type: number  -> a numeric column; min and max are optional limits
+#
+# A column that is missing from the data, or a column that is not in this list,
+# stops the pipeline.
+columns:
+  "incident_severity_Total Loss": {type: binary}
+  "insured_hobbies_cross-fit": {type: binary}
+  "insured_hobbies_chess": {type: binary}
+  "incident_severity_Minor Damage": {type: binary}
+  "auto_model_X6": {type: binary}
+  "auto_make_Volkswagen": {type: binary}
+  "insured_occupation_craft-repair": {type: binary}
+  "insured_relationship_wife": {type: binary}
+  "insured_hobbies_hiking": {type: binary}
+  "auto_model_95": {type: binary}
+  "auto_model_Neon": {type: binary}
+  "insured_relationship_own-child": {type: binary}
+  "auto_make_Honda": {type: binary}
+  "vehicle_claim": {type: number, min: 0}
+  "insured_education_level_College": {type: binary}
+  "insured_hobbies_reading": {type: binary}
+  "insured_relationship_not-in-family": {type: binary}
+  "insured_occupation_tech-support": {type: binary}
+  "insured_occupation_armed-forces": {type: binary}
+  "auto_model_A5": {type: binary}
+  "insured_hobbies_camping": {type: binary}
+  "auto_model_Malibu": {type: binary}
+  "insured_education_level_Masters": {type: binary}
+  "incident_state_WV": {type: binary}
+  "auto_model_Civic": {type: binary}
+  "insured_hobbies_skydiving": {type: binary}
+  "insured_occupation_handlers-cleaners": {type: binary}
+  "incident_state_VA": {type: binary}
+  "insured_relationship_other-relative": {type: binary}
+  "insured_hobbies_video-games": {type: binary}
+  "collision_type_Rear Collision": {type: binary}
+  "collision_type_Side Collision": {type: binary}
+  "insured_hobbies_yachting": {type: binary}
+  "fraud_reported": {type: binary}

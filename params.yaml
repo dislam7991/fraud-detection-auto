@@ -10,3 +10,15 @@ split:
   test_size: 0.2
   val_size: 0.125
   random_state: 42
+
+# Data validation. A failed check stops the stage before it writes its output.
+validation:
+  schema: schema.yaml          # expected columns, types, and value ranges
+  min_rows: 800                # the data file has 1,000 rows; fewer than 800 means a truncated file
+  max_missing_rate:            # largest permitted share of missing values in one column
+    interim: 0.05              # the transform stage can impute a small number of gaps
+    processed: 0.0             # the model input must have no missing values
+  fraud_rate:                  # the data file has a fraud rate of 24.7 %
+    min: 0.15
+    max: 0.35
+  split_fraud_rate_tolerance: 0.02   # each split must be within 2 percentage points of the full table
