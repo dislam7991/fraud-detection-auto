@@ -3,6 +3,7 @@ stages:
     cmd: python -m cli.extract --params params.yaml
     deps:
     - cli/extract.py
+    - cli/_common.py
     - autoinsurance/etl/extract.py
     - autoinsurance/validation.py
     - schema.yaml
@@ -14,6 +15,7 @@ stages:
     cmd: python -m cli.transform --params params.yaml
     deps:
     - cli/transform.py
+    - cli/_common.py
     - autoinsurance/etl/transform.py
     - autoinsurance/validation.py
     - schema.yaml
@@ -25,6 +27,7 @@ stages:
     cmd: python -m cli.split --params params.yaml
     deps:
     - cli/split.py
+    - cli/_common.py
     - autoinsurance/pipeline/train.py
     - autoinsurance/validation.py
     - schema.yaml
@@ -32,21 +35,25 @@ stages:
     - data/processed/dataset.parquet
     outs:
     - data/splits/train.parquet
+    - data/splits/val.parquet
     - data/splits/test.parquet
   train:
     cmd: python -m cli.train --params params.yaml
     deps:
     - cli/train.py
+    - cli/_common.py
     - autoinsurance/pipeline/train.py
     - autoinsurance/model_bundle.py
     - params.yaml
     - data/splits/train.parquet
+    - data/splits/val.parquet
     outs:
     - models/model.pkl
   evaluate:
     cmd: python -m cli.evaluate --params params.yaml
     deps:
     - cli/evaluate.py
+    - cli/_common.py
     - autoinsurance/pipeline/evaluate.py
     - autoinsurance/model_bundle.py
     - params.yaml
@@ -59,6 +66,8 @@ stages:
     cmd: python -m cli.drift_report --params params.yaml
     deps:
     - cli/drift_report.py
+    - cli/_common.py
+    - autoinsurance/pipeline/evaluate.py
     - params.yaml
     - data/splits/train.parquet
     - data/splits/test.parquet

@@ -11,6 +11,10 @@ stages:
       hash: md5
       md5: 16c9a27d42f0a94c6a87471461e1d19d
       size: 7271
+    - path: cli/_common.py
+      hash: md5
+      md5: 7b8edd516cf67a71bd94df851f3077bb
+      size: 552
     - path: cli/extract.py
       hash: md5
       md5: c85f76bb455721d0c53b96f648117ae1
@@ -43,6 +47,10 @@ stages:
       hash: md5
       md5: 16c9a27d42f0a94c6a87471461e1d19d
       size: 7271
+    - path: cli/_common.py
+      hash: md5
+      md5: 7b8edd516cf67a71bd94df851f3077bb
+      size: 552
     - path: cli/transform.py
       hash: md5
       md5: 23707641e5d2c3856bba5c2eef354069
@@ -75,6 +83,10 @@ stages:
       hash: md5
       md5: 16c9a27d42f0a94c6a87471461e1d19d
       size: 7271
+    - path: cli/_common.py
+      hash: md5
+      md5: 7b8edd516cf67a71bd94df851f3077bb
+      size: 552
     - path: cli/split.py
       hash: md5
       md5: c098a63822bfe92b65ba0b37da679505
@@ -100,6 +112,10 @@ stages:
       hash: md5
       md5: 4dd15c7e708bc5eb64ff9b6c5ff328b6
       size: 30283
+    - path: data/splits/val.parquet
+      hash: md5
+      md5: 80bf8d9182c16ce6287f02b285ee0161
+      size: 24860
   train:
     cmd: python -m cli.train --params params.yaml
     deps:
@@ -111,6 +127,10 @@ stages:
       hash: md5
       md5: efce68ff33c65a3074cc4e7365400aa1
       size: 6113
+    - path: cli/_common.py
+      hash: md5
+      md5: 7b8edd516cf67a71bd94df851f3077bb
+      size: 552
     - path: cli/train.py
       hash: md5
       md5: cec61dd3e2c74feddbe04d79d6935327
@@ -119,6 +139,10 @@ stages:
       hash: md5
       md5: 4dd15c7e708bc5eb64ff9b6c5ff328b6
       size: 30283
+    - path: data/splits/val.parquet
+      hash: md5
+      md5: 80bf8d9182c16ce6287f02b285ee0161
+      size: 24860
     - path: params.yaml
       hash: md5
       md5: 2bf983ad9ca9614b56d69338ff168254
@@ -126,7 +150,7 @@ stages:
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: 0a40beb146b2637eaeae64fd56987625
+      md5: 4ce011a280dbf1c1da6f317116dc5691
       size: 6315
   evaluate:
     cmd: python -m cli.evaluate --params params.yaml
@@ -139,6 +163,10 @@ stages:
       hash: md5
       md5: db9d486d73c4eaa95cb8528db6b687c3
       size: 2592
+    - path: cli/_common.py
+      hash: md5
+      md5: 7b8edd516cf67a71bd94df851f3077bb
+      size: 552
     - path: cli/evaluate.py
       hash: md5
       md5: 378f78aa5ca9c0746e424cda1151ac60
@@ -149,7 +177,7 @@ stages:
       size: 25821
     - path: models/model.pkl
       hash: md5
-      md5: 0a40beb146b2637eaeae64fd56987625
+      md5: 4ce011a280dbf1c1da6f317116dc5691
       size: 6315
     - path: params.yaml
       hash: md5
@@ -158,15 +186,23 @@ stages:
     outs:
     - path: reports/confusion_matrix.png
       hash: md5
-      md5: 378baf3fbc518e880354b01b528d2cde
-      size: 19780
+      md5: c4836c8673c3800543f310bdcc88f3e8
+      size: 17783
     - path: reports/metrics.json
       hash: md5
-      md5: 9f2b35d6bfa2f348969c7bccae8b6891
-      size: 196
+      md5: 60a88793a7b01824af5d8da11eda75f8
+      size: 203
   drift_report:
     cmd: python -m cli.drift_report --params params.yaml
     deps:
+    - path: autoinsurance/pipeline/evaluate.py
+      hash: md5
+      md5: db9d486d73c4eaa95cb8528db6b687c3
+      size: 2592
+    - path: cli/_common.py
+      hash: md5
+      md5: 7b8edd516cf67a71bd94df851f3077bb
+      size: 552
     - path: cli/drift_report.py
       hash: md5
       md5: aeda9175085b2e9d8e98f6800aad37fb
@@ -186,5 +222,5 @@ stages:
     outs:
     - path: reports/evidently_data_report.html
       hash: md5
-      md5: 3ff79e44dc0be7e20a4d5a6e5566b656
-      size: 4324994
+      md5: a798674fce6c6f08c29727bcfba47eca
+      size: 4325854
